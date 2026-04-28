@@ -1,0 +1,11 @@
+#!/bin/bash
+export PORT=8081
+export NODE_ENV=production
+export DATABASE_URL=postgresql://nexuspay_user:StrongPass123!@localhost:5432/nexuspay
+export MPESA_CONSUMER_KEY=uG3aEbgG4sgv9G5vQ2qGy9ArTo02dP06DnMKjr1H8D68iDDv
+export MPESA_CONSUMER_SECRET=SJ6xXeBDd4bGAWwGLFgoZZs9CbA0UJBs3GZIwOTniCmhP2qQHNu8Y79Jd9EWmjtf
+export MPESA_PASSKEY=a42ed4e8744df2379b04d8a7593e5521eec6869756e60c4a91bd7ccae0c1f779
+export MPESA_SHORTCODE=4565915
+export SESSION_SECRET=makamesco_nexus_super_secret_2024
+export CALLBACK_BASE_URL=https://pay.makamesco-tech.co.ke
+exec node /var/www/nexuspay/artifacts/api-server/dist/index.mjs
