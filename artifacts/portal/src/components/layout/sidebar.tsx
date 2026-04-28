@@ -18,7 +18,7 @@ const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transactions", icon: Receipt },
   { href: "/api-keys", label: "API Keys", icon: KeyRound },
-  { href: "/settlement", label: "Settlement", icon: Building2 },
+  { href: "/settlement", label: "Channels", icon: Building2 },
   { href: "/payment-links", label: "Payment Links", icon: Link2 },
   { href: "/test", label: "STK Push Tester", icon: Smartphone },
   { href: "/docs", label: "Documentation", icon: BookOpen },

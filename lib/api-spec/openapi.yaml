@@ -1,27 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: PesaGate Payment Gateway API
+  version: 2.0.0
+  description: NexusPay Payment Gateway API (Laravel PHP)
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+    description: Health check
   - name: auth
     description: Authentication
   - name: keys
     description: API key management
-  - name: settlement
-    description: Settlement accounts
+  - name: channels
+    description: Settlement channels (Till or Bank Account)
   - name: payments
     description: Payment operations
   - name: transactions
     description: Transaction history
   - name: dashboard
-    description: Dashboard stats
+    description: Dashboard statistics
+  - name: subscription
+    description: Subscription management
 
 paths:
   /healthz:
@@ -34,33 +35,24 @@ paths:
           description: Healthy
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/HealthStatus"
+              schema: { $ref: "#/components/schemas/HealthStatus" }
 
   /auth/register:
     post:
       operationId: register
       tags: [auth]
-      summary: Register a new merchant account
+      summary: Register merchant account
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: "#/components/schemas/RegisterRequest"
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
       responses:
         "201":
-          description: Registered successfully
+          description: Registered
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/AuthResponse"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+              schema: { $ref: "#/components/schemas/AuthResponse" }
 
   /auth/login:
     post:
@@ -71,323 +63,300 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              $ref: "#/components/schemas/LoginRequest"
+            schema: { $ref: "#/components/schemas/LoginRequest" }
       responses:
         "200":
           description: Login successful
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/AuthResponse"
-        "401":
-          description: Invalid credentials
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+              schema: { $ref: "#/components/schemas/AuthResponse" }
 
   /auth/logout:
     post:
       operationId: logout
       tags: [auth]
       summary: Logout
-      security:
-        - bearerAuth: []
+      security: [{ bearerAuth: [] }]
       responses:
         "200":
           description: Logged out
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/MessageResponse"
+              schema: { $ref: "#/components/schemas/MessageResponse" }
 
   /auth/me:
     get:
       operationId: getMe
       tags: [auth]
       summary: Get current user
-      security:
-        - bearerAuth: []
+      security: [{ bearerAuth: [] }]
       responses:
         "200":
           description: Current user
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/UserProfile"
-        "401":
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+              schema: { $ref: "#/components/schemas/UserProfile" }
 
   /keys:
     get:
       operationId: listApiKeys
       tags: [keys]
       summary: List API keys
-      security:
-        - bearerAuth: []
+      security: [{ bearerAuth: [] }]
       responses:
         "200":
-          description: API keys list
+          description: API key list
           content:
             application/json:
               schema:
                 type: array
-                items:
-                  $ref: "#/components/schemas/ApiKey"
+                items: { $ref: "#/components/schemas/ApiKey" }
     post:
       operationId: createApiKey
       tags: [keys]
-      summary: Create a new API key
-      security:
-        - bearerAuth: []
+      summary: Create API key
+      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: "#/components/schemas/CreateApiKeyRequest"
+            schema: { $ref: "#/components/schemas/CreateApiKeyRequest" }
       responses:
         "201":
-          description: API key created
+          description: Created
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/ApiKeyWithSecret"
+              schema: { $ref: "#/components/schemas/ApiKeyWithSecret" }
 
-  /keys/{keyId}:
+  /keys/{id}:
     delete:
       operationId: revokeApiKey
       tags: [keys]
-      summary: Revoke an API key
-      security:
-        - bearerAuth: []
+      summary: Revoke API key
+      security: [{ bearerAuth: [] }]
       parameters:
-        - name: keyId
+        - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
           description: Revoked
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/MessageResponse"
+              schema: { $ref: "#/components/schemas/MessageResponse" }
 
-  /settlement:
+  /channels:
     get:
-      operationId: listSettlementAccounts
-      tags: [settlement]
-      summary: List settlement accounts
-      security:
-        - bearerAuth: []
+      operationId: listChannels
+      tags: [channels]
+      summary: List settlement channels
+      security: [{ bearerAuth: [] }]
       responses:
         "200":
-          description: Settlement accounts
+          description: Channel list
           content:
             application/json:
               schema:
                 type: array
-                items:
-                  $ref: "#/components/schemas/SettlementAccount"
+                items: { $ref: "#/components/schemas/Channel" }
     post:
-      operationId: addSettlementAccount
-      tags: [settlement]
-      summary: Add a settlement account (till or paybill)
-      security:
-        - bearerAuth: []
+      operationId: addChannel
+      tags: [channels]
+      summary: Add a settlement channel (Till or Bank Account)
+      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: "#/components/schemas/AddSettlementAccountRequest"
+            schema: { $ref: "#/components/schemas/AddChannelRequest" }
       responses:
         "201":
-          description: Account added
+          description: Channel added
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/SettlementAccount"
+              schema: { $ref: "#/components/schemas/Channel" }
 
-  /settlement/{accountId}:
+  /channels/{id}:
     put:
-      operationId: updateSettlementAccount
-      tags: [settlement]
-      summary: Update a settlement account
-      security:
-        - bearerAuth: []
+      operationId: updateChannel
+      tags: [channels]
+      summary: Update a channel
+      security: [{ bearerAuth: [] }]
       parameters:
-        - name: accountId
+        - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: "#/components/schemas/AddSettlementAccountRequest"
+            schema: { $ref: "#/components/schemas/AddChannelRequest" }
       responses:
         "200":
           description: Updated
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/SettlementAccount"
+              schema: { $ref: "#/components/schemas/Channel" }
     delete:
-      operationId: deleteSettlementAccount
-      tags: [settlement]
-      summary: Delete a settlement account
-      security:
-        - bearerAuth: []
+      operationId: deleteChannel
+      tags: [channels]
+      summary: Remove a channel
+      security: [{ bearerAuth: [] }]
       parameters:
-        - name: accountId
+        - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
-          description: Deleted
+          description: Removed
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/MessageResponse"
+              schema: { $ref: "#/components/schemas/MessageResponse" }
 
-  /settlement/{accountId}/default:
+  /channels/{id}/default:
     post:
-      operationId: setDefaultSettlementAccount
-      tags: [settlement]
-      summary: Set as default settlement account
-      security:
-        - bearerAuth: []
+      operationId: setDefaultChannel
+      tags: [channels]
+      summary: Set channel as default
+      security: [{ bearerAuth: [] }]
       parameters:
-        - name: accountId
+        - name: id
           in: path
           required: true
-          schema:
-            type: integer
+          schema: { type: integer }
       responses:
         "200":
-          description: Set as default
+          description: Default updated
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/MessageResponse"
+              schema: { $ref: "#/components/schemas/MessageResponse" }
 
   /payments/stkpush:
     post:
       operationId: initiateSTKPush
       tags: [payments]
       summary: Initiate M-Pesa STK Push payment
-      security:
-        - apiKeyAuth: []
+      security: [{ apiKeyAuth: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: "#/components/schemas/STKPushRequest"
+            schema: { $ref: "#/components/schemas/STKPushRequest" }
       responses:
         "200":
           description: STK Push initiated
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/STKPushResponse"
-        "400":
-          description: Bad request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+              schema: { $ref: "#/components/schemas/STKPushResponse" }
 
   /payments/callback:
     post:
       operationId: mpesaCallback
       tags: [payments]
-      summary: M-Pesa STK Push callback (Safaricom calls this)
+      summary: M-Pesa callback (Safaricom → NexusPay)
       responses:
         "200":
-          description: Callback received
+          description: Accepted
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/MessageResponse"
+              schema: { $ref: "#/components/schemas/MessageResponse" }
 
   /payments/status/{checkoutRequestId}:
     get:
       operationId: getPaymentStatus
       tags: [payments]
-      summary: Get payment status by checkout request ID
-      security:
-        - apiKeyAuth: []
+      summary: Get payment status
+      security: [{ apiKeyAuth: [] }]
       parameters:
         - name: checkoutRequestId
           in: path
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "200":
-          description: Payment status
+          description: Status
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/PaymentStatusResponse"
+              schema: { $ref: "#/components/schemas/PaymentStatusResponse" }
 
   /transactions:
     get:
       operationId: listTransactions
       tags: [transactions]
-      summary: List transactions for current user
-      security:
-        - bearerAuth: []
+      summary: List transactions
+      security: [{ bearerAuth: [] }]
       parameters:
         - name: page
           in: query
-          schema:
-            type: integer
-            default: 1
+          schema: { type: integer, default: 1 }
         - name: limit
           in: query
-          schema:
-            type: integer
-            default: 20
+          schema: { type: integer, default: 20 }
         - name: status
           in: query
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "200":
           description: Transaction list
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/TransactionListResponse"
+              schema: { $ref: "#/components/schemas/TransactionListResponse" }
 
   /dashboard/stats:
     get:
       operationId: getDashboardStats
       tags: [dashboard]
-      summary: Get dashboard statistics
-      security:
-        - bearerAuth: []
+      summary: Dashboard statistics
+      security: [{ bearerAuth: [] }]
       responses:
         "200":
-          description: Dashboard stats
+          description: Stats
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/DashboardStats"
+              schema: { $ref: "#/components/schemas/DashboardStats" }
+
+  /subscription:
+    get:
+      operationId: getSubscriptionStatus
+      tags: [subscription]
+      summary: Get subscription status
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Subscription status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubscriptionStatus" }
+
+  /subscription/plans:
+    get:
+      operationId: getSubscriptionPlans
+      tags: [subscription]
+      summary: List available plans
+      responses:
+        "200":
+          description: Plans
+
+  /subscription/activate:
+    post:
+      operationId: activateSubscription
+      tags: [subscription]
+      summary: Activate or renew monthly subscription ($200/month)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ActivateSubscriptionRequest" }
+      responses:
+        "200":
+          description: Activated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
 
 components:
   securitySchemes:
@@ -404,200 +373,143 @@ components:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
+        status: { type: string }
       required: [status]
 
     ErrorResponse:
       type: object
       properties:
-        error:
-          type: string
-        message:
-          type: string
+        error: { type: string }
+        message: { type: string }
       required: [error]
 
     MessageResponse:
       type: object
       properties:
-        message:
-          type: string
+        message: { type: string }
       required: [message]
 
     RegisterRequest:
       type: object
       properties:
-        email:
-          type: string
-          format: email
-        password:
-          type: string
-          minLength: 8
-        businessName:
-          type: string
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        businessName: { type: string }
       required: [email, password, businessName]
 
     LoginRequest:
       type: object
       properties:
-        email:
-          type: string
-          format: email
-        password:
-          type: string
+        email: { type: string, format: email }
+        password: { type: string }
       required: [email, password]
 
     AuthResponse:
       type: object
       properties:
-        token:
-          type: string
-        user:
-          $ref: "#/components/schemas/UserProfile"
+        token: { type: string }
+        user: { $ref: "#/components/schemas/UserProfile" }
       required: [token, user]
 
     UserProfile:
       type: object
       properties:
-        id:
-          type: integer
-        email:
-          type: string
-        businessName:
-          type: string
-        isActive:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
-      required: [id, email, businessName, isActive, createdAt]
+        id: { type: integer }
+        email: { type: string }
+        businessName: { type: string }
+        isActive: { type: boolean }
+        mode: { type: string, enum: [sandbox, active] }
+        createdAt: { type: string, format: date-time }
+      required: [id, email, businessName, isActive, mode, createdAt]
 
     ApiKey:
       type: object
       properties:
-        id:
-          type: integer
-        keyName:
-          type: string
-        publicKey:
-          type: string
-        isActive:
-          type: boolean
-        lastUsedAt:
-          type: string
-          format: date-time
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
+        id: { type: integer }
+        keyName: { type: string }
+        publicKey: { type: string }
+        isActive: { type: boolean }
+        lastUsedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
       required: [id, keyName, publicKey, isActive, createdAt]
 
     ApiKeyWithSecret:
       allOf:
-        - $ref: "#/components/schemas/ApiKey"
+        - { $ref: "#/components/schemas/ApiKey" }
         - type: object
           properties:
-            secretKey:
-              type: string
+            secretKey: { type: string }
           required: [secretKey]
 
     CreateApiKeyRequest:
       type: object
       properties:
-        keyName:
-          type: string
+        keyName: { type: string }
       required: [keyName]
 
-    SettlementAccount:
+    Channel:
       type: object
       properties:
-        id:
-          type: integer
-        accountType:
-          type: string
-          enum: [till, paybill]
-        accountNumber:
-          type: string
-        accountName:
-          type: string
-        isDefault:
-          type: boolean
-        isActive:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
-      required: [id, accountType, accountNumber, accountName, isDefault, isActive, createdAt]
+        id: { type: integer }
+        channelId: { type: integer, description: "Use this ID in payment API calls" }
+        channelType: { type: string, enum: [till, bank_account] }
+        channelName: { type: string }
+        accountNumber: { type: string }
+        accountName: { type: string }
+        bankName: { type: string, nullable: true }
+        bankCode: { type: string, nullable: true }
+        isDefault: { type: boolean }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, channelId, channelType, channelName, accountNumber, accountName, isDefault, isActive, createdAt]
 
-    AddSettlementAccountRequest:
+    AddChannelRequest:
       type: object
       properties:
-        accountType:
-          type: string
-          enum: [till, paybill]
-        accountNumber:
-          type: string
-        accountName:
-          type: string
-        isDefault:
-          type: boolean
-      required: [accountType, accountNumber, accountName]
+        channelType: { type: string, enum: [till, bank_account] }
+        channelName: { type: string }
+        accountNumber: { type: string }
+        accountName: { type: string }
+        bankName: { type: string, nullable: true }
+        bankCode: { type: string, nullable: true }
+        isDefault: { type: boolean }
+      required: [channelType, channelName, accountNumber, accountName]
 
     STKPushRequest:
       type: object
       properties:
-        phoneNumber:
-          type: string
-          description: Customer phone number (format 2547XXXXXXXX)
-        amount:
-          type: number
-          minimum: 1
-        accountReference:
-          type: string
-        transactionDesc:
-          type: string
-        settlementAccountId:
-          type: integer
-          nullable: true
+        phoneNumber: { type: string, description: "Customer phone (2547XXXXXXXX)" }
+        amount: { type: number, minimum: 1 }
+        accountReference: { type: string, maxLength: 12 }
+        transactionDesc: { type: string, maxLength: 13 }
+        channelId: { type: integer, nullable: true, description: "Channel ID to receive funds. Omit for default channel." }
       required: [phoneNumber, amount, accountReference, transactionDesc]
 
     STKPushResponse:
       type: object
       properties:
-        checkoutRequestId:
-          type: string
-        merchantRequestId:
-          type: string
-        responseCode:
-          type: string
-        responseDescription:
-          type: string
-        customerMessage:
-          type: string
-        transactionId:
-          type: integer
-      required: [checkoutRequestId, merchantRequestId, responseCode, responseDescription, customerMessage, transactionId]
+        checkoutRequestId: { type: string }
+        merchantRequestId: { type: string }
+        responseCode: { type: string }
+        responseDescription: { type: string }
+        customerMessage: { type: string }
+        transactionId: { type: integer }
+        channelId: { type: integer, nullable: true }
+        sandboxMode: { type: boolean }
+        sandboxTransactionsRemaining: { type: integer, nullable: true }
+      required: [checkoutRequestId, merchantRequestId, responseCode, responseDescription, customerMessage, transactionId, sandboxMode]
 
     PaymentStatusResponse:
       type: object
       properties:
-        checkoutRequestId:
-          type: string
-        status:
-          type: string
-        mpesaReceiptNumber:
-          type: string
-          nullable: true
-        amount:
-          type: string
-        phoneNumber:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
+        checkoutRequestId: { type: string }
+        status: { type: string, enum: [pending, completed, failed, cancelled] }
+        mpesaReceiptNumber: { type: string, nullable: true }
+        amount: { type: string }
+        phoneNumber: { type: string }
+        channelId: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
       required: [checkoutRequestId, status, amount, phoneNumber, createdAt, updatedAt]
 
     TransactionListResponse:
@@ -605,64 +517,57 @@ components:
       properties:
         transactions:
           type: array
-          items:
-            $ref: "#/components/schemas/Transaction"
-        total:
-          type: integer
-        page:
-          type: integer
-        limit:
-          type: integer
+          items: { $ref: "#/components/schemas/Transaction" }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
       required: [transactions, total, page, limit]
 
     Transaction:
       type: object
       properties:
-        id:
-          type: integer
-        checkoutRequestId:
-          type: string
-          nullable: true
-        mpesaReceiptNumber:
-          type: string
-          nullable: true
-        phoneNumber:
-          type: string
-        amount:
-          type: string
-        status:
-          type: string
-        accountReference:
-          type: string
-          nullable: true
-        transactionDesc:
-          type: string
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
+        id: { type: integer }
+        checkoutRequestId: { type: string, nullable: true }
+        mpesaReceiptNumber: { type: string, nullable: true }
+        phoneNumber: { type: string }
+        amount: { type: string }
+        status: { type: string, enum: [pending, completed, failed, cancelled] }
+        accountReference: { type: string, nullable: true }
+        transactionDesc: { type: string, nullable: true }
+        channelId: { type: integer, nullable: true }
+        channelName: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
       required: [id, phoneNumber, amount, status, createdAt, updatedAt]
 
     DashboardStats:
       type: object
       properties:
-        totalTransactions:
-          type: integer
-        successfulTransactions:
-          type: integer
-        failedTransactions:
-          type: integer
-        pendingTransactions:
-          type: integer
-        totalVolume:
-          type: string
-        todayVolume:
-          type: string
-        todayTransactions:
-          type: integer
-        successRate:
-          type: number
+        totalTransactions: { type: integer }
+        successfulTransactions: { type: integer }
+        failedTransactions: { type: integer }
+        pendingTransactions: { type: integer }
+        totalVolume: { type: string }
+        todayVolume: { type: string }
+        todayTransactions: { type: integer }
+        successRate: { type: number }
       required: [totalTransactions, successfulTransactions, failedTransactions, pendingTransactions, totalVolume, todayVolume, todayTransactions, successRate]
+
+    SubscriptionStatus:
+      type: object
+      properties:
+        mode: { type: string, enum: [sandbox, active] }
+        plan: { type: string, nullable: true }
+        status: { type: string, enum: [sandbox, active, expired] }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        monthlyFeeUsd: { type: number }
+        sandboxTransactionsUsed: { type: integer }
+        sandboxTransactionsLimit: { type: integer }
+      required: [mode, status, monthlyFeeUsd, sandboxTransactionsUsed, sandboxTransactionsLimit]
+
+    ActivateSubscriptionRequest:
+      type: object
+      properties:
+        paymentReference: { type: string }
+        plan: { type: string, enum: [monthly], default: monthly }
+      required: [paymentReference]
